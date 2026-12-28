@@ -21,6 +21,11 @@ class BookRepository {
 
   static const String storageKey = 'rate_card_quote.book.v1';
 
+  /// Set once a book has been stored. The web plugin returns nothing for a
+  /// stored value it cannot decode, so a missing book with this set is
+  /// damage, not a first start.
+  static const String savedKey = 'rate_card_quote.saved';
+
   final SharedPreferences? _prefs;
 
   bool get isPersistent => _prefs != null;
@@ -33,11 +38,14 @@ class BookRepository {
 
   Book load() {
     final raw = _prefs?.getString(storageKey);
-    if (raw == null) {
-      _loadProblem = null;
-      return Book.empty;
-    }
     try {
+      if (raw == null) {
+        if (_prefs?.getBool(savedKey) != true) {
+          _loadProblem = null;
+          return Book.empty;
+        }
+        throw const FormatException('a book was saved on this device but none could be read back');
+      }
       if (raw.trim().isEmpty) throw const FormatException('the stored document is empty');
       final book = Book.fromJson(jsonDecode(raw));
       _loadProblem = null;
@@ -54,7 +62,10 @@ class BookRepository {
     final prefs = _prefs;
     if (prefs == null || _loadProblem != null) return false;
     try {
-      return await prefs.setString(storageKey, jsonEncode(book.toJson()));
+      if (!await prefs.setString(storageKey, jsonEncode(book.toJson()))) return false;
+      // After the book, so a failed first write never reads as damage later.
+      if (prefs.getBool(savedKey) != true) await prefs.setBool(savedKey, true);
+      return true;
     } on Exception {
       return false;
     }

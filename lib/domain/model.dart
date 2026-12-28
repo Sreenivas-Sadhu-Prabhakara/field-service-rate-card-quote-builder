@@ -29,6 +29,13 @@ List<T> _listOf<T>(Map<String, Object?> m, String k, T Function(Map<String, Obje
   return v.map((e) => f(_map(e, k))).toList(growable: false);
 }
 
+/// A stored whole number inside [min]..[max]; anything else is damage.
+int _int(Map<String, Object?> m, String k, int min, int max) {
+  final v = _req<int>(m, k);
+  if (v < min || v > max) throw FormatException('field "$k" holds $v, outside $min..$max');
+  return v;
+}
+
 E _enum<E extends Enum>(List<E> values, Map<String, Object?> m, String k) {
   final name = _req<String>(m, k);
   for (final v in values) {
@@ -125,7 +132,7 @@ class TaxRate {
     id: _req<String>(m, 'id'),
     label: _req<String>(m, 'label'),
     kind: _enum(RateKind.values, m, 'kind'),
-    basisPoints: _req<int>(m, 'bp'),
+    basisPoints: _int(m, 'bp', 0, 10000),
     source: _opt<String>(m, 'source') ?? '',
     confirmedOn: _opt<String>(m, 'confirmedOn'),
   );
@@ -165,7 +172,7 @@ class RateItem {
     name: _req<String>(m, 'name'),
     kind: _enum(ItemKind.values, m, 'kind'),
     unit: _req<String>(m, 'unit'),
-    priceMinor: _req<int>(m, 'price'),
+    priceMinor: _int(m, 'price', 0, maxMinor),
     code: _opt<String>(m, 'code') ?? '',
     rateId: _opt<String>(m, 'rateId'),
   );
@@ -346,12 +353,12 @@ class QuoteLine {
     kind: _enum(ItemKind.values, m, 'kind'),
     unit: _req<String>(m, 'unit'),
     code: _opt<String>(m, 'code') ?? '',
-    priceMinor: _req<int>(m, 'price'),
-    quantityMilli: _req<int>(m, 'qty'),
+    priceMinor: _int(m, 'price', 0, maxMinor),
+    quantityMilli: _int(m, 'qty', 1, maxQuantityMilli),
     rateId: _opt<String>(m, 'rateId'),
     rateLabel: _opt<String>(m, 'rateLabel') ?? '',
     rateKind: m['rateKind'] == null ? RateKind.taxed : _enum(RateKind.values, m, 'rateKind'),
-    basisPoints: _opt<int>(m, 'bp') ?? 0,
+    basisPoints: m['bp'] == null ? 0 : _int(m, 'bp', 0, 10000),
   );
 }
 

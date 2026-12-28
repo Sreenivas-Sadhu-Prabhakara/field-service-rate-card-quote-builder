@@ -147,5 +147,33 @@ void main() {
       final again = BookStore(BookRepository(prefs));
       expect(again.book.items.length, 5);
     });
+
+    test('a book the storage layer dropped is reported, not opened as a new empty book', () async {
+      // shared_preferences on the web returns nothing at all for a stored value
+      // it cannot decode, so the book key simply looks absent.
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final prefs = await SharedPreferences.getInstance();
+      expect(await BookStore(BookRepository(prefs)).apply(Outcome.ok(indiaBook())), isNull);
+      await prefs.remove(BookRepository.storageKey); // what the web plugin does with a cut-off value
+      final store = BookStore(BookRepository(prefs));
+      expect(store.loadProblem, contains('would not open'));
+      expect(await store.apply(saveProfile(store.book, indiaProfile())), isNotNull);
+      expect(prefs.getString(BookRepository.storageKey), isNull);
+    });
+
+    test('a stored figure out of range is damage, not a crash on the first screen', () async {
+      final json = indiaBook().toJson();
+      final items = (json['items']! as List<Object?>).cast<Map<String, Object?>>();
+      items.first['price'] = -125000;
+      expect(() => Book.fromJson(json), throwsFormatException);
+      final rates = (indiaBook().toJson()['rates']! as List<Object?>).cast<Map<String, Object?>>();
+      rates.first['bp'] = 20000;
+      expect(() => TaxRate.fromJson(rates.first), throwsFormatException);
+      final (b, _) = handQuote(indiaBook());
+      final line = b.quotes.single.lines.first.toJson();
+      for (final bad in <Map<String, Object?>>[{...line, 'price': -1}, {...line, 'qty': 0}, {...line, 'bp': -5}]) {
+        expect(() => QuoteLine.fromJson(bad), throwsFormatException, reason: '$bad');
+      }
+    });
   });
 }

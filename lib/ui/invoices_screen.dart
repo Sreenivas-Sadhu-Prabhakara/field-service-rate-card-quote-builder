@@ -74,7 +74,7 @@ class InvoiceScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text('${r.index}. ${r.description}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                      Text('${r.quantity} x ${r.price} = ${r.amount}  -  tax ${r.rate}${r.code.isEmpty ? '' : '  -  HSN/SAC ${r.code}'}'),
+                      Text('${r.quantity} x ${doc.currency.symbol} ${r.price} = ${doc.currency.symbol} ${r.amount}  -  tax ${r.rate}${r.code.isEmpty ? '' : '  -  HSN/SAC ${r.code}'}'),
                     ],
                   ),
                 ),

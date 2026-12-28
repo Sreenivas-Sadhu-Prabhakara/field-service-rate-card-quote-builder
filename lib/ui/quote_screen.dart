@@ -171,12 +171,13 @@ class _QuoteScreenState extends State<QuoteScreen> {
                       const SizedBox(height: 10),
                       DropdownButtonFormField<String>(
                         key: const Key('pos'),
-                        initialValue: q.placeOfSupply,
+                        // A stored code no longer offered shows as unchosen; the checks block it.
+                        initialValue: placeOfSupplyChoices.any((e) => e.key == q.placeOfSupply) ? q.placeOfSupply : null,
                         isExpanded: true,
                         decoration: const InputDecoration(labelText: 'Place of supply (State)'),
                         hint: const Text('Choose the State'),
                         items: <DropdownMenuItem<String>>[
-                          for (final e in gstStates.entries) DropdownMenuItem<String>(value: e.key, child: Text('${e.key} ${e.value}')),
+                          for (final e in placeOfSupplyChoices) DropdownMenuItem<String>(value: e.key, child: Text('${e.key} ${e.value}')),
                         ],
                         onChanged: (v) async {
                           await _flush();
@@ -235,8 +236,12 @@ class _QuoteScreenState extends State<QuoteScreen> {
                   onRemove: () async {
                     await _flush();
                     if (!context.mounted) return;
+                    // From the quote as just saved, not the one this screen was
+                    // built from, or a quantity typed on another line is put back.
                     final b = BookScope.read(context).book;
-                    await run(context, updateDraft(b, b.quote(q.id)!.copyWith(lines: <QuoteLine>[...q.lines]..removeAt(i))));
+                    final fresh = b.quote(q.id)!;
+                    final gone = q.lines[i].itemId;
+                    await run(context, updateDraft(b, fresh.copyWith(lines: fresh.lines.where((l) => l.itemId != gone).toList())));
                   },
                 ),
             ],

@@ -3,6 +3,7 @@ import 'package:rate_card_quote/domain/checks.dart';
 import 'package:rate_card_quote/domain/dates.dart';
 import 'package:rate_card_quote/domain/model.dart';
 import 'package:rate_card_quote/domain/ops.dart';
+import 'package:rate_card_quote/domain/tax_ids.dart';
 import 'package:rate_card_quote/domain/totals.dart';
 
 import 'support.dart';
@@ -35,6 +36,28 @@ void main() {
     test('an Indian regular quote needs a place of supply', () {
       final (b, id) = handQuote(indiaBook(), pos: null);
       expect(issueQuote(b, id, t0).refused, contains('place of supply'));
+    });
+
+    test('a retired or unknown State code is never a place of supply (25 and 28 would make a local job IGST)', () {
+      expect(placeOfSupplyChoices.map((e) => e.key), isNot(contains('25')));
+      expect(placeOfSupplyChoices.map((e) => e.key), isNot(contains('28')));
+      expect(placeOfSupplyChoices.map((e) => e.key), containsAll(<String>['26', '37', '97']));
+      for (final code in <String>['25', '28', '99']) {
+        final (b, id) = handQuote(indiaBook(), pos: code);
+        expect(issueQuote(b, id, t0).refused, contains('not a place of supply this app offers'), reason: code);
+      }
+      // A damaged book holding an approved quote with an unknown code: no invoice, rather than one that cannot be opened.
+      final (b, id) = approvedHandQuote(indiaBook());
+      final damaged = b.copyWith(quotes: <Quote>[for (final q in b.quotes) q.id == id ? Quote.fromJson(<String, Object?>{...q.toJson(), 'placeOfSupply': '99'}) : q]);
+      expect(convertToInvoice(damaged, id, t0, created: (_) {}).refused, contains('place of supply'));
+    });
+
+    test('a seller GSTIN under a retired State code is refused', () {
+      const first14 = '25ABCDE1234F1Z';
+      final gstin = '$first14${gstinCheckChar(first14)}';
+      expect(gstinProblem(gstin), isNull); // well formed, so only the retired-code check can catch it
+      final f = sellerFindings(indiaProfile().copyWith(taxId: gstin));
+      expect(f.where((x) => x.blocks).map((x) => x.text).join(), contains('no longer in use'));
     });
 
     test('a line that rounds to nothing blocks issue (trap 22)', () {

@@ -33,6 +33,17 @@ const Map<String, String> gstStates = <String, String>{
 /// registrations.
 const Set<String> utgstTerritories = <String>{'04', '25', '26', '31', '35', '38', '97'};
 
+/// Codes that only old records carry: 25 is Daman and Diu, whose registrations
+/// moved to the merged territory, 26 (CGST notification 10/2020-Central Tax of
+/// 21 March 2020, read 29 Dec 2026); 28 is undivided Andhra Pradesh, now 37
+/// (secondary sources only). Never a place of supply or a seller's State
+/// today: picking one would turn a local job into IGST.
+const Set<String> retiredStateCodes = <String>{'25', '28'};
+
+/// The States and territories a supply can be placed in today.
+Iterable<MapEntry<String, String>> get placeOfSupplyChoices =>
+    gstStates.entries.where((e) => !retiredStateCodes.contains(e.key));
+
 String stateLabel(String code) {
   final name = gstStates[code];
   return name == null ? code : '$code $name';

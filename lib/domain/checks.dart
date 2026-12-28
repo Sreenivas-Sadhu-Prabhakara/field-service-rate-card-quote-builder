@@ -37,7 +37,11 @@ List<Finding> sellerFindings(Profile p) {
   final s = p.status;
   if (s != null && s.hasTaxId) {
     final problem = s.country == Country.india ? gstinProblem(p.taxId) : phTinProblem(p.taxId);
-    if (problem != null) block('Your ${s.country.idName}: $problem');
+    if (problem != null) {
+      block('Your ${s.country.idName}: $problem');
+    } else if (s.country == Country.india && retiredStateCodes.contains(p.taxId.substring(0, 2))) {
+      block('Your GSTIN starts with ${p.taxId.substring(0, 2)}, a State code no longer in use (${stateLabel(p.taxId.substring(0, 2))}). Enter the GSTIN you hold now.');
+    }
   }
   if (p.validityDays < 1 || p.validityDays > 365) {
     block('Quote validity must be between 1 and 365 days.');
@@ -72,7 +76,9 @@ List<Finding> quoteFindings(Book b, Quote q, String today) {
   }
 
   if (status == TaxStatus.gstRegular) {
-    if (q.placeOfSupply == null) {
+    if (q.placeOfSupply != null && !placeOfSupplyChoices.any((e) => e.key == q.placeOfSupply)) {
+      block('"${stateLabel(q.placeOfSupply!)}" is not a place of supply this app offers (an old or unknown State code). Choose the place of supply again.');
+    } else if (q.placeOfSupply == null) {
       block('Choose the place of supply. For work on a building it is the State where the property is (IGST Act s.12(3)); otherwise usually the customer\'s registered or recorded State (s.12(2)).');
     } else if (custId.length == 15 && gstinProblem(custId) == null && custId.substring(0, 2) != q.placeOfSupply) {
       warn('The customer\'s GSTIN is from ${stateLabel(custId.substring(0, 2))} but the place of supply is ${stateLabel(q.placeOfSupply!)}. That is right only if the work is on a property in ${stateLabel(q.placeOfSupply!)} (IGST Act s.12(3)).');
@@ -212,6 +218,9 @@ List<Finding> invoiceFindings(Book b, Quote q, String today) {
       block('Say in Settings whether tax on your services is payable by the customer on reverse charge (rule 46(p)).');
     } else if (now.reverseCharge!) {
       block('You said tax on these supplies is payable on reverse charge. This app does not prepare reverse-charge invoices.');
+    }
+    if (!placeOfSupplyChoices.any((e) => e.key == q.placeOfSupply)) {
+      block('The place of supply on ${q.ref} is missing, old or unknown, so the tax cannot be worked out. Revise the quote and choose it again.');
     }
     final mode = taxModeFor(snap, q.placeOfSupply);
     final t = computeTotals(q.lines, mode ?? TaxMode.none);

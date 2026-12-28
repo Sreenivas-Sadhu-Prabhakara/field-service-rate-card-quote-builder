@@ -123,6 +123,16 @@ void main() {
     expect(find.textContaining('CANCELLED'), findsOneWidget);
   });
 
+  testWidgets('the invoice screen prints the currency on every line figure', (tester) async {
+    final b = fullBook();
+    await pumpApp(tester, b, size: const Size(390, 5000));
+    await tapText(tester, 'Invoices');
+    await tester.tap(find.textContaining(b.invoices.single.number).first);
+    await tester.pumpAndSettle();
+    // 2.5 h x Rs 350.00 = Rs 875.00, never a bare "x 350.00 = 875.00" with no unit.
+    expect(find.textContaining('2.5 hour x Rs 350.00 = Rs 875.00'), findsOneWidget);
+  });
+
   testWidgets('the whole job through the screens: set up, quote, issue, approve, invoice', (tester) async {
     final store = await pumpApp(tester, Book.empty, size: const Size(390, 2400));
     // Settings
@@ -250,5 +260,22 @@ void main() {
     final q = store.book.quote(id)!;
     expect(q.status, QuoteStatus.issued);
     expect(q.lines.firstWhere((l) => l.name == 'Wiring labour').quantityMilli, 3000);
+  });
+
+  testWidgets('removing a line inside the typing pause keeps the quantity just typed on another line', (tester) async {
+    final (b, id) = handQuote(indiaBook());
+    final store = await pumpApp(tester, b, size: const Size(390, 5000));
+    await tapText(tester, 'Q-0001  Test Customer');
+    await tester.enterText(find.byKey(const Key('qty-Wiring labour')), '7');
+    await tester.pump(const Duration(milliseconds: 50)); // still inside the 400 ms pause
+    final mcb = itemNamed(store.book, 'MCB 32A').id;
+    final remove = find.descendant(of: find.byKey(ValueKey<String>('line-$mcb')), matching: find.byTooltip('Remove line'));
+    await tester.ensureVisible(remove);
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    final q = store.book.quote(id)!;
+    expect(q.lines.any((l) => l.itemId == mcb), isFalse);
+    expect(q.lines.firstWhere((l) => l.name == 'Wiring labour').quantityMilli, 7000);
+    expect(tester.widget<TextField>(find.byKey(const Key('qty-Wiring labour'))).controller!.text, '7');
   });
 }
