@@ -16,6 +16,12 @@ class PdfFonts {
   bool supports(int rune) => _cmap.containsKey(rune);
 }
 
+/// The line table's text size and cell padding, in points, and a line-number
+/// column wide enough for "999" between them, so no number wraps mid-digit.
+const double pdfCellFontSize = 8.5;
+const double pdfCellPadding = 5;
+const double pdfLineNumberColumnWidth = 26;
+
 class PdfResult {
   const PdfResult.ok(Uint8List this.bytes) : problem = null;
   const PdfResult.refused(String this.problem) : bytes = null;
@@ -46,7 +52,7 @@ Future<PdfResult> renderPdf(PrintDoc doc, PdfFonts fonts, {bool compress = true}
     ],
   );
 
-  const cell = pw.TextStyle(fontSize: 8.5);
+  const cell = pw.TextStyle(fontSize: pdfCellFontSize);
   final head = pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold, color: PdfColors.white);
 
   pdf.addPage(
@@ -118,9 +124,10 @@ Future<PdfResult> renderPdf(PrintDoc doc, PdfFonts fonts, {bool compress = true}
           headerStyle: head,
           headerDecoration: pw.BoxDecoration(color: brand),
           cellStyle: cell,
+          cellPadding: const pw.EdgeInsets.all(pdfCellPadding),
           border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
           columnWidths: const <int, pw.TableColumnWidth>{
-            0: pw.FixedColumnWidth(18), 1: pw.FlexColumnWidth(4), 2: pw.FixedColumnWidth(48),
+            0: pw.FixedColumnWidth(pdfLineNumberColumnWidth), 1: pw.FlexColumnWidth(4), 2: pw.FixedColumnWidth(48),
             3: pw.FixedColumnWidth(54), 4: pw.FixedColumnWidth(62), 5: pw.FixedColumnWidth(40), 6: pw.FixedColumnWidth(70),
           },
           cellAlignments: const <int, pw.Alignment>{

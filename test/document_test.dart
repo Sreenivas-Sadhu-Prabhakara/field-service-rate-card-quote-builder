@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart';
 import 'package:rate_card_quote/data/book_repository.dart';
 import 'package:rate_card_quote/data/book_store.dart';
 import 'package:rate_card_quote/domain/document.dart';
@@ -99,6 +100,13 @@ void main() {
       expect(r.problem, isNull);
       expect(String.fromCharCodes(r.bytes!.sublist(0, 5)), '%PDF-');
       expect(d.fileName, 'Q-0001.pdf', reason: 'no customer name in a file name');
+    });
+
+    test('the line-number column holds a three-digit number without cutting it', () {
+      // At 18 pt, line 43 printed as "4" over "3" (trap 19).
+      final ttf = TtfParser(ByteData.sublistView(File('fonts/Roboto-Regular.ttf').readAsBytesSync()));
+      final width = '999'.runes.map((r) => ttf.glyphInfoMap[ttf.charToGlyphIndexMap[r]]!.advanceWidth).reduce((a, b) => a + b) * pdfCellFontSize;
+      expect(pdfLineNumberColumnWidth - 2 * pdfCellPadding, greaterThanOrEqualTo(width));
     });
 
     test('a character the font cannot draw is refused by name, not dropped', () async {
