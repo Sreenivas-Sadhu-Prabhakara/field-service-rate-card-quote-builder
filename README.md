@@ -107,7 +107,9 @@ the invoice register. Android keeps it in the app's private `shared_prefs`; iOS 
 can unlock the device and open the app, or who holds a full backup of it, can read it.** Nobody
 else: nothing is sent anywhere. PDF file names carry the quote or invoice number, never a
 customer's name. There is no sync between phones and no automatic backup. A stored document that
-will not open is reported and never written over.
+will not open is reported and never written over. That covers the app's own document, including one the
+web storage layer silently drops. If a phone's own preferences file is damaged, Android or iOS may
+hand the app nothing at all and the book opens empty: not tested on a device.
 
 ## Scope and accuracy: what it does NOT do
 
