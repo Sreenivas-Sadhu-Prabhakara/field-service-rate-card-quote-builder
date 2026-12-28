@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Field-service rate-card quote builder for electricians, plumbers and AMC firms · Open MSME</title>
+<meta name="description" content="Free offline phone app for electricians, plumbers and AMC firms: tap labour and materials from your own rate card, add GST or VAT, hand the customer a PDF quote, and turn the approved quote into an invoice. Everything stays on the phone.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Field-service rate-card quote builder">
+<meta property="og:description" content="Itemised quotes from your own rate card, with GST or VAT worked out on one stated rounding rule, a PDF for the customer, and an invoice register built from approved quotes.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">rate-card quotes</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Field service · India + Philippines</div>
+      <h1>Field-service rate-card quote builder</h1>
+      <p class="lede">A technician on a site quotes a number out loud, the next technician quotes a different one, and the customer distrusts both. This app puts your own rate card on the phone: tap the labour and the materials, and the customer gets an itemised PDF quote with the tax shown line by line. When they say yes, the same quote becomes the invoice.</p>
+      <div class="who">
+        <span class="pill">Electricians, plumbers and AMC firms issuing itemised quotes</span>
+        <span class="pill reg">GST (IN) · VAT (PH)</span>
+        <span class="pill reg">On-device only</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>What it does</h2>
+        <ul>
+          <li><strong>Your rate card.</strong> Labour per visit, per hour or per point; materials per metre or per piece; each price before tax, with its HSN/SAC code and the tax rate you set for it. The app starts empty and ships no prices.</li>
+          <li><strong>Tap to quote.</strong> Each tap adds an item at quantity 1, or one more to the line already holding it. Quantities take decimals (2.5 hours, 12.5 m).</li>
+          <li><strong>GST or VAT added on one stated rule.</strong> CGST + SGST, CGST + UTGST or IGST, decided from the State in your GSTIN and the place of supply you choose; VAT for a VAT-registered Philippine business. A business that may not charge tax gets no tax line at all.</li>
+          <li><strong>A branded PDF.</strong> Your name, address and tax number on a band in your chosen colour, every line, the tax per rate, and the stamps that matter: DRAFT, EXPIRED, not a tax invoice.</li>
+          <li><strong>Issue, approve, invoice.</strong> Issuing freezes the quote. You record who approved it, how and on what day. The approved quote converts to the next number in the invoice register, dated the day you convert it.</li>
+        </ul>
+
+        <h2>Who it&rsquo;s for</h2>
+        <p>Electricians, plumbers, AC technicians and annual-maintenance (AMC) firms in India and the Philippines who quote at the customer&rsquo;s door and want the same price for the same job every time.</p>
+
+        <h2>A worked example (made up)</h2>
+        <p>Every name and price here is invented, and the 18% and 5% rates are example figures, not advice for your goods or services. A GST-registered electrician in Karnataka quotes a customer in Karnataka:</p>
+<pre tabindex="0"><code>Ceiling fan installation   2 visit  x 450.00 =   900.00   18%
+Wiring labour            2.5 hour   x 350.00 =   875.00   18%
+PVC conduit 25mm        12.5 m      x  38.40 =   480.00   18%
+MCB 32A                    3 pc     x 289.50 =   868.50   18%
+Panel item                 4 pc     x 412.35 = 1,649.40    5%
+
+Subtotal (before tax)                         4,772.90
+Taxable at 18%  3,123.50   CGST 9%   281.115 -> 281.12
+                           SGST 9%   281.115 -> 281.12
+Taxable at 5%   1,649.40   CGST 2.5%  41.235 ->  41.24
+                           SGST 2.5%  41.235 ->  41.24
+Total tax                                       644.72
+Total                                     Rs 5,417.62</code></pre>
+        <p>The same quote with the work in Maharashtra becomes inter-State: IGST 18% on 3,123.50 is 562.23 and IGST 5% on 1,649.40 is 82.47, so the total is Rs 5,417.60. Each half of a split is rounded on its own, so the two can differ by a paisa. The app&rsquo;s tests hold this example to the paisa.</p>
+
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li>In Settings, choose your country and how you are registered, and enter your name, address and GSTIN or TIN.</li>
+          <li>Add each tax rate you charge, say what you checked it against, and confirm it. Until it is confirmed, every quote that uses it stays a draft.</li>
+          <li>Build your rate card.</li>
+          <li>Start a quote, enter the customer, choose the place of supply, and tap the items in.</li>
+          <li>Issue it, and share the PDF from your phone&rsquo;s own share sheet. The app sends nothing itself.</li>
+          <li>When the customer agrees, record the approval, then convert it to an invoice.</li>
+        </ol>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer with Dart 3.12. The repository carries the web target; <code>flutter create --platforms=android,ios .</code> adds the phone targets.</p>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/field-service-rate-card-quote-builder.git
+cd field-service-rate-card-quote-builder
+
+flutter pub get
+flutter run                 # on a connected phone, or -d chrome
+
+flutter test                # the arithmetic, the rules, the PDF, every screen
+flutter analyze</code></pre>
+
+        <h2>What it stores</h2>
+        <p>One document in the app&rsquo;s own storage on the phone: your profile, tax rates, rate card, quotes and the invoice register. No account, no server, no sync, no analytics, and no network calls. Anyone who can unlock the phone and open the app can read it, and there is no automatic backup.</p>
+      </div>
+
+      <div class="note">
+        <p><strong>What this app does not do.</strong> It ships <strong>no GST rate</strong> and decides no HSN/SAC code: you enter and confirm each one. It taxes each line at the rate you set; if labour and materials form one composite supply, such as a works contract, the whole may be taxed as the principal supply (CGST Act s.8), and the app warns you rather than decides.</p>
+        <p>It does <strong>not report e-invoices</strong>. If your turnover puts you in the e-invoice net, an invoice to a registered customer is stamped as not valid until it carries its IRN; see the Open MSME GST e-Invoice IRN Service Billing tool. It does not prepare reverse-charge invoices, credit notes or debit notes.</p>
+        <p>In the Philippines it is <strong>not a BIR-registered invoicing system</strong>. What it makes from an approved quote is a billing statement carrying the figures; issue the sale on your registered invoice.</p>
+        <p>The invoice layout is this tool&rsquo;s own working layout. Its contents follow the particulars in CGST Rules rule 46 (or rule 49 for a bill of supply) as read on 29 December 2026; check them before relying on it. It does not make anyone compliant.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

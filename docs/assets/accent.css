@@ -1,0 +1,4 @@
+/* One accent for this tool. Lighter in dark mode so small accent text keeps its contrast. */
+:root{--tool:#0f5e59}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --tool:#5cc2b6 } }
+:root[data-theme="dark"]{ --tool:#5cc2b6 }

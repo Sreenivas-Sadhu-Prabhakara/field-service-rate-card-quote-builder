@@ -1,0 +1,40 @@
+name: rate_card_quote
+description: "Field-service rate-card quote builder: tap labour and materials from your own rate card, add GST or VAT, hand the customer a PDF quote, and turn the approved quote into an invoice. Offline, on the device."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Each of these does something the app cannot do itself; see the README.
+  shared_preferences: ^2.5.6 # the one local document the rate card and quotes live in
+  share_plus: ^13.3.1        # hand the PDF to the user's own apps (download on a desktop browser)
+  pdf: ^3.13.0               # writes the PDF bytes on the device, pure Dart, no network
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Bundled, not downloaded. Flutter's web engine resolves its default text
+  # style by the family name "Roboto" and fetches it from fonts.gstatic.com
+  # when no family of that name is registered. The same files are embedded in
+  # every PDF, so the quote prints the same characters the screen shows.
+  # Their licence sits next to them in fonts/.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: fonts/Roboto-Regular.ttf
+          weight: 400
+        - asset: fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: fonts/Roboto-Bold.ttf
+          weight: 700
